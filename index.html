@@ -65,7 +65,7 @@
   html { background:#FAFAF9; scroll-behavior:smooth; }
   body { background:#FAFAF9; }
 
-  section[id] { scroll-margin-top: 5.5rem; }
+  section[id] { scroll-margin-top: 5rem; }
 
   ::selection { background:#1800AD; color:#fff; }
 
@@ -77,11 +77,11 @@
   }
 
   @keyframes fade-up {
-    from { opacity:0; transform:translateY(18px); }
+    from { opacity:0; transform:translateY(16px); }
     to { opacity:1; transform:translateY(0); }
   }
-  .hero-fade-1 { animation: fade-up .7s ease-out both; }
-  .hero-fade-2 { animation: fade-up .7s ease-out .12s both; }
+  .hero-fade-1 { animation: fade-up .65s ease-out both; }
+  .hero-fade-2 { animation: fade-up .65s ease-out .1s both; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -92,10 +92,19 @@
     }
   }
 
-  /* ---------- Before / After slider (clip-path based: GPU-composited, no layout thrash) ---------- */
+  /* ---------- Before / After slider (identical full-bleed layers + GPU clip-path) ---------- */
   .ba-slider {
-    touch-action: pan-y;
+    touch-action: none;
     cursor: ew-resize;
+  }
+  .ba-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
   }
   .ba-before {
     will-change: clip-path;
@@ -105,18 +114,8 @@
     will-change: left;
     left: 50%;
   }
-  .hero-tab-btn {
-    border: 1px solid #e7e5e4;
-    color: #57534e;
-    background: #fff;
-  }
-  .hero-tab-btn[aria-selected="true"] {
-    background: #1800AD;
-    border-color: #1800AD;
-    color: #fff;
-  }
 
-  /* ---------- Lazy video fade-in so cards don't sit on a black box while the clip loads ---------- */
+  /* ---------- Lazy video fade-in ---------- */
   video[data-src] { opacity: 0; transition: opacity .35s ease; background: #09090b; }
   video[data-src].is-ready { opacity: 1; }
 
@@ -128,7 +127,7 @@
 </style>
 </head>
 
-<body class="bg-stone-50 text-stone-600 font-sans antialiased">
+<body class="bg-stone-50 text-stone-600 font-sans antialiased pb-20 md:pb-0">
 <div class="fixed top-0 inset-x-0 z-[60] h-[3px]" style="background:linear-gradient(90deg, #1800AD, #27B98D);"></div>
 <noscript>
   <div style="background:#1800AD;color:#fff;padding:12px;text-align:center;font-family:sans-serif;font-size:14px;">
@@ -140,139 +139,112 @@
      NAVIGATION
 ============================================================= -->
 <header id="mainNav" class="fixed top-[3px] inset-x-0 z-50 bg-stone-50/95 backdrop-blur-md border-b border-stone-200">
-  <nav class="max-w-7xl mx-auto h-16 md:h-20 px-6 md:px-8 flex items-center justify-between">
-    <a href="#" class="flex items-center gap-3 font-display font-extrabold text-base md:text-lg tracking-tight text-stone-900 uppercase">
-      <img src="images/logo pressure perfect.PNG" width="800" height="800" alt="Pressure Perfect Belfast logo" class="h-10 w-10 md:h-11 md:w-11 object-contain shrink-0 drop-shadow-sm" fetchpriority="high">
-      Pressure Perfect Belfast
+  <nav class="max-w-6xl mx-auto h-16 md:h-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+    <a href="#" class="flex items-center gap-2.5 font-display font-extrabold text-sm sm:text-base md:text-lg tracking-tight text-stone-900 uppercase min-w-0">
+      <img src="images/logo pressure perfect.PNG" width="800" height="800" alt="Pressure Perfect Belfast logo" class="h-9 w-9 md:h-10 md:w-10 object-contain shrink-0" fetchpriority="high" decoding="async">
+      <span class="truncate">Pressure Perfect Belfast</span>
     </a>
 
-    <div class="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600">
+    <div class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600">
       <a href="#services" class="hover:text-accent2 transition-colors">Services</a>
-      <a href="#process" class="hover:text-accent2 transition-colors">The Process</a>
+      <a href="#process" class="hover:text-accent2 transition-colors">Process</a>
       <a href="#about" class="hover:text-accent2 transition-colors">About Max</a>
       <a href="#reviews" class="hover:text-accent2 transition-colors">Reviews</a>
       <a href="#before-after" class="hover:text-accent2 transition-colors">Before &amp; After</a>
       <a href="#faq" class="hover:text-accent2 transition-colors">FAQs</a>
     </div>
 
-    <a href="#booking" class="notch hidden md:inline-flex items-center gap-2 bg-accent2 text-white font-semibold text-sm px-5 py-2.5 hover:shadow-glow hover:brightness-105 transition-all duration-300 focus:outline-none">
+    <a href="#booking" class="notch hidden md:inline-flex items-center gap-2 bg-accent2 text-white font-semibold text-sm px-5 py-2.5 hover:shadow-glow hover:brightness-105 transition-all duration-300 shrink-0">
       <i class="fa-brands fa-whatsapp text-base"></i> Book via WhatsApp
     </a>
 
-    <button id="menuToggle" aria-label="Toggle menu" aria-expanded="false" class="md:hidden text-stone-900 p-1">
+    <button id="menuToggle" type="button" aria-label="Toggle menu" aria-expanded="false" class="md:hidden text-stone-900 p-2 -mr-1 rounded-md hover:bg-stone-200/60 transition-colors shrink-0">
       <i data-lucide="menu" id="menuIconOpen" class="w-6 h-6"></i>
       <i data-lucide="x" id="menuIconClose" class="w-6 h-6 hidden"></i>
     </button>
   </nav>
 
-  <div id="mobileMenu" class="hidden md:hidden bg-stone-50/98 backdrop-blur-md border-b border-stone-200 px-6 py-6 flex flex-col gap-5 text-base font-medium shadow-lg">
-    <a href="#services" class="text-stone-700 hover:text-accent2">Services</a>
-    <a href="#process" class="text-stone-700 hover:text-accent2">The Process</a>
-    <a href="#about" class="text-stone-700 hover:text-accent2">About Max</a>
-    <a href="#reviews" class="text-stone-700 hover:text-accent2">Reviews</a>
-    <a href="#before-after" class="text-stone-700 hover:text-accent2">Before &amp; After</a>
-    <a href="#faq" class="text-stone-700 hover:text-accent2">FAQs</a>
-    <a href="#booking" class="notch inline-flex items-center justify-center gap-2 bg-accent2 text-white font-semibold px-5 py-3 mt-2">
+  <div id="mobileMenu" class="hidden md:hidden bg-stone-50 border-b border-stone-200 px-4 py-5 flex flex-col gap-1 text-base font-medium shadow-lg">
+    <a href="#services" class="py-2.5 px-2 rounded-md text-stone-700 hover:bg-stone-100 hover:text-accent2">Services</a>
+    <a href="#process" class="py-2.5 px-2 rounded-md text-stone-700 hover:bg-stone-100 hover:text-accent2">The Process</a>
+    <a href="#about" class="py-2.5 px-2 rounded-md text-stone-700 hover:bg-stone-100 hover:text-accent2">About Max</a>
+    <a href="#reviews" class="py-2.5 px-2 rounded-md text-stone-700 hover:bg-stone-100 hover:text-accent2">Reviews</a>
+    <a href="#before-after" class="py-2.5 px-2 rounded-md text-stone-700 hover:bg-stone-100 hover:text-accent2">Before &amp; After</a>
+    <a href="#faq" class="py-2.5 px-2 rounded-md text-stone-700 hover:bg-stone-100 hover:text-accent2">FAQs</a>
+    <a href="#booking" class="notch inline-flex items-center justify-center gap-2 bg-accent2 text-white font-semibold px-5 py-3.5 mt-3">
       <i class="fa-brands fa-whatsapp"></i> Book via WhatsApp
     </a>
   </div>
 </header>
 
 <!-- ============================================================
-     HERO (Tabbed Before/After Slider & Logo Watermark)
+     HERO (Single Aligned Before/After Slider)
 ============================================================= -->
-<section class="relative pt-32 pb-20 md:pt-44 md:pb-28 overflow-hidden">
+<section class="relative pt-24 pb-14 md:pt-36 md:pb-24 overflow-hidden">
   <div class="absolute inset-0 bg-gradient-to-b from-stone-100 via-stone-50 to-stone-50 pointer-events-none"></div>
-  <div class="absolute -top-24 -left-20 w-[560px] h-[560px] bg-accent2/25 rounded-full blur-[150px] pointer-events-none"></div>
-  <div class="absolute -top-40 left-[35%] w-[460px] h-[460px] bg-accent/25 rounded-full blur-[140px] pointer-events-none"></div>
+  <div class="absolute -top-24 -left-20 w-[480px] h-[480px] bg-accent2/20 rounded-full blur-[140px] pointer-events-none"></div>
+  <div class="absolute -top-36 left-[35%] w-[400px] h-[400px] bg-accent/20 rounded-full blur-[130px] pointer-events-none"></div>
 
-  <!-- Subtle background logo watermark for extra brand reinforcement -->
-  <div class="absolute right-10 top-1/3 opacity-[0.03] pointer-events-none hidden lg:block">
-    <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="" class="w-[450px] h-[450px] object-contain">
-  </div>
-
-  <div class="relative max-w-7xl mx-auto px-6 md:px-8 grid md:grid-cols-2 gap-14 items-center">
-    <div class="hero-fade-1">
-      <span class="notch-sm inline-flex items-center gap-2 text-white font-display font-bold text-sm md:text-base uppercase tracking-wide px-4 py-1.5 mb-5" style="background:linear-gradient(100deg, #1800AD, #27B98D);">
+  <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <div class="hero-fade-1 lg:col-span-6">
+      <span class="notch-sm inline-flex items-center gap-2 text-white font-display font-bold text-sm uppercase tracking-wider px-3.5 py-1.5 mb-4" style="background:linear-gradient(100deg, #1800AD, #27B98D);">
         Clean, Fast, Reliable
       </span>
 
-      <h1 class="font-display font-extrabold text-5xl sm:text-6xl lg:text-7xl leading-[0.98] text-stone-900 tracking-tight uppercase">
+      <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl leading-[0.98] text-stone-900 tracking-tight uppercase">
         Pressure Perfect Belfast
       </h1>
-      <p class="mt-6 text-lg text-stone-600 max-w-md leading-relaxed">
-        Professional pressure washing, soft washing and home exterior maintenance, delivered personally by Max Loebnau, owner and operator of Pressure Perfect Belfast.
+      <p class="mt-4 sm:mt-5 text-base sm:text-lg text-stone-600 max-w-lg leading-relaxed">
+        Professional pressure washing, soft washing and exterior cleaning across Greater Belfast, delivered personally by Max Loebnau.
       </p>
 
-      <div class="mt-9 flex flex-wrap gap-4">
-        <a href="#booking" class="notch inline-flex items-center gap-2 bg-accent2 text-white font-semibold px-7 py-3.5 hover:shadow-glow hover:brightness-105 transition-all duration-300">
+      <div class="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
+        <a href="#booking" class="notch inline-flex items-center justify-center gap-2 bg-accent2 text-white font-semibold px-6 py-3.5 hover:shadow-glow hover:brightness-105 transition-all duration-300">
           <i class="fa-brands fa-whatsapp text-lg"></i> Book via WhatsApp
         </a>
-        <a href="#process" class="inline-flex items-center gap-2 border border-stone-300 text-stone-900 font-semibold px-7 py-3.5 hover:bg-accent2 hover:border-accent2 hover:text-white transition-colors duration-300">
-          See the process
+        <a href="#before-after" class="inline-flex items-center justify-center gap-2 border border-stone-300 bg-white/80 text-stone-900 font-semibold px-6 py-3.5 hover:bg-accent2 hover:border-accent2 hover:text-white transition-colors duration-300">
+          See results
         </a>
       </div>
 
-      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-stone-600 font-medium">
+      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm text-stone-600 font-medium">
         <span class="flex items-center gap-1.5 text-stone-900 font-semibold">
           <i data-lucide="star" class="w-4 h-4 text-accent2 fill-current"></i> 5.0 &middot; 20+ Google reviews
         </span>
-        <a href="tel:+447507428074" class="flex items-center gap-2 hover:text-accent2 transition-colors"><i data-lucide="phone" class="w-4 h-4 text-accent2"></i> 07507 428074</a>
-        <a href="https://instagram.com/pressureperfectbelfast" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 hover:text-accent2 transition-colors"><i class="fa-brands fa-instagram text-accent2"></i> @pressureperfectbelfast</a>
+        <a href="tel:+447507428074" class="flex items-center gap-1.5 hover:text-accent2 transition-colors">
+          <i data-lucide="phone" class="w-4 h-4 text-accent2"></i> 07507 428074
+        </a>
+        <a href="https://instagram.com/pressureperfectbelfast" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 hover:text-accent2 transition-colors">
+          <i class="fa-brands fa-instagram text-accent2"></i> @pressureperfectbelfast
+        </a>
       </div>
 
-      <div class="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-sm text-stone-500">
-        <span class="flex items-center gap-2"><i data-lucide="badge-check" class="w-4 h-4 text-accent2"></i> Satisfaction Guarantee — you don't pay until the job is done and you're happy</span>
-        <span class="flex items-center gap-2"><i data-lucide="leaf" class="w-4 h-4 text-accent2"></i> Eco-friendly solutions</span>
+      <div class="mt-5 pt-5 border-t border-stone-200/80 flex flex-col sm:flex-row sm:flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm text-stone-500">
+        <span class="flex items-center gap-2"><i data-lucide="badge-check" class="w-4 h-4 text-accent2 shrink-0"></i> Pay only once you're happy</span>
+        <span class="flex items-center gap-2"><i data-lucide="leaf" class="w-4 h-4 text-accent2 shrink-0"></i> Plant-safe &amp; eco-conscious</span>
       </div>
     </div>
 
-    <!-- Before / After — tabbed, two swappable pairs -->
-    <div class="hero-fade-2">
-      <div class="flex gap-2 mb-4" role="tablist" aria-label="Before and after example">
-        <button type="button" class="hero-tab-btn notch-sm text-sm font-semibold px-4 py-2 transition-colors" data-ba-tab="michael" role="tab" aria-selected="true">Michael's Driveway</button>
-        <button type="button" class="hero-tab-btn notch-sm text-sm font-semibold px-4 py-2 transition-colors" data-ba-tab="original" role="tab" aria-selected="false">Original</button>
-      </div>
+    <!-- Single Aligned Before / After Slider -->
+    <div class="hero-fade-2 lg:col-span-6">
+      <div class="ba-slider relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-stone-200 shadow-lg select-none bg-stone-900">
+        <img class="ba-layer ba-after" src="images/4.JPG" width="1600" height="1200" alt="Driveway after pressure washing in Belfast" loading="eager" fetchpriority="high" decoding="async">
+        <span class="absolute bottom-3.5 right-3.5 text-[11px] font-bold tracking-wider uppercase bg-accent2 text-white px-2.5 py-1 z-10 shadow">After</span>
 
-      <div class="relative">
-        <!-- Michael's Driveway -->
-        <div class="ba-panel" data-ba-panel="michael">
-          <div class="ba-slider relative aspect-[4/3] w-full overflow-hidden border border-stone-200 shadow-xl select-none bg-stone-900">
-            <img class="ba-after absolute inset-0 w-full h-full object-cover object-center pointer-events-none" src="images/4.JPG" width="1600" height="1200" alt="Michael's driveway after pressure washing" loading="eager" fetchpriority="high" decoding="async">
-            <span class="absolute bottom-5 right-5 text-xs font-bold tracking-wide uppercase bg-accent2 text-white px-3 py-1.5 z-10 shadow-md">After</span>
+        <img class="ba-layer ba-before" src="images/3.jpeg" width="1800" height="1350" alt="Driveway before pressure washing in Belfast" loading="eager" fetchpriority="high" decoding="async">
+        <span class="absolute bottom-3.5 left-3.5 text-[11px] font-bold tracking-wider uppercase bg-zinc-950/85 text-white px-2.5 py-1 z-10 shadow">Before</span>
 
-            <img class="ba-before absolute inset-0 w-full h-full object-cover object-center pointer-events-none" src="images/3.jpeg" width="1800" height="1350" alt="Michael's driveway before pressure washing" loading="eager" fetchpriority="high" decoding="async">
-            <span class="absolute bottom-5 left-5 text-xs font-bold tracking-wide uppercase bg-zinc-950/90 text-white px-3 py-1.5 z-10 shadow-md">Before</span>
-
-            <div class="ba-handle absolute inset-y-0 z-20 pointer-events-none">
-              <div class="absolute inset-y-0 left-0 w-0.5 bg-white shadow-sm -translate-x-1/2"></div>
-              <div class="absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-accent2 text-white flex items-center justify-center shadow-lg pointer-events-none">
-                <i data-lucide="move-horizontal" class="w-5 h-5"></i>
-              </div>
-            </div>
+        <div class="ba-handle absolute inset-y-0 z-20 pointer-events-none">
+          <div class="absolute inset-y-0 left-0 w-0.5 bg-white shadow -translate-x-1/2"></div>
+          <div class="absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-accent2 text-white flex items-center justify-center shadow-lg">
+            <i data-lucide="move-horizontal" class="w-5 h-5"></i>
           </div>
-          <p class="mt-3 text-xs text-stone-400 flex items-center gap-1.5"><i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-accent2"></i> Drag to compare — Michael's driveway, Belfast</p>
-        </div>
-
-        <!-- Original pair, hidden by default -->
-        <div class="ba-panel hidden" data-ba-panel="original">
-          <div class="ba-slider relative aspect-[4/3] w-full overflow-hidden border border-stone-200 shadow-xl select-none bg-stone-900">
-            <img class="ba-after absolute inset-0 w-full h-full object-cover object-center pointer-events-none" src="images/18.jpg" width="1284" height="1676" alt="After pressure washing" loading="lazy" decoding="async">
-            <span class="absolute bottom-5 right-5 text-xs font-bold tracking-wide uppercase bg-accent2 text-white px-3 py-1.5 z-10 shadow-md">After</span>
-
-            <img class="ba-before absolute inset-0 w-full h-full object-cover object-center pointer-events-none" src="images/17.jpg" width="1284" height="1689" alt="Before pressure washing" loading="lazy" decoding="async">
-            <span class="absolute bottom-5 left-5 text-xs font-bold tracking-wide uppercase bg-zinc-950/90 text-white px-3 py-1.5 z-10 shadow-md">Before</span>
-
-            <div class="ba-handle absolute inset-y-0 z-20 pointer-events-none">
-              <div class="absolute inset-y-0 left-0 w-0.5 bg-white shadow-sm -translate-x-1/2"></div>
-              <div class="absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-accent2 text-white flex items-center justify-center shadow-lg pointer-events-none">
-                <i data-lucide="move-horizontal" class="w-5 h-5"></i>
-              </div>
-            </div>
-          </div>
-          <p class="mt-3 text-xs text-stone-400 flex items-center gap-1.5"><i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-accent2"></i> Drag to compare</p>
         </div>
       </div>
+      <p class="mt-2.5 text-xs text-stone-500 flex items-center justify-between gap-2">
+        <span class="flex items-center gap-1.5"><i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-accent2"></i> Drag slider to compare</span>
+        <span>Greater Belfast</span>
+      </p>
     </div>
   </div>
 </section>
@@ -280,96 +252,121 @@
 <!-- ============================================================
      SERVICES
 ============================================================= -->
-<section id="services" class="py-20 md:py-28 bg-white border-t border-stone-200">
-  <div class="max-w-5xl mx-auto px-6 md:px-8">
-    <div class="flex items-center gap-3 mb-4">
-      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="" class="w-6 h-6 object-contain">
-      <span class="text-xs font-bold uppercase tracking-wider text-accent2">Our Expertise</span>
+<section id="services" class="py-14 md:py-24 bg-white border-t border-stone-200">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-2.5 mb-3">
+      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
+      <span class="text-xs font-bold uppercase tracking-wider text-accent2">Services</span>
     </div>
-    <h2 class="font-display font-bold text-3xl md:text-5xl text-stone-900 tracking-tight max-w-2xl mb-12 md:mb-16">
+    <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight max-w-2xl mb-8 md:mb-12">
       Every exterior surface, handled right
     </h2>
 
-    <div class="border-t border-stone-200">
-      <div class="group py-7 border-b border-stone-200 flex items-start sm:items-center gap-5 hover:pl-3 transition-[padding] duration-300">
-        <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 group-hover:bg-accent2 group-hover:scale-105 transition-all duration-300 mt-1 sm:mt-0"><i data-lucide="car" class="w-4.5 h-4.5 text-accent2 group-hover:text-white transition-colors duration-300"></i></span>
-        <div class="flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5">
-          <h3 class="font-display font-semibold text-xl text-stone-900">Driveway Cleaning</h3>
-          <p class="text-sm text-stone-500 sm:max-w-md sm:text-right">When cleaning driveways we blast away the surface dirt and weeds in between blocks and finish by resanding to ensure that blocks don't move with foot traffic and vehicle traffic over time, leaving a clean finished look.</p>
+    <div class="divide-y divide-stone-200 border-y border-stone-200">
+      <div class="py-5 sm:py-6 flex items-start gap-4">
+        <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="car" class="w-4 h-4 text-accent2"></i>
+        </span>
+        <div class="flex-1 grid sm:grid-cols-12 gap-1.5 sm:gap-6 items-baseline">
+          <h3 class="sm:col-span-4 font-display font-semibold text-xl text-stone-900">Driveway Cleaning</h3>
+          <p class="sm:col-span-8 text-sm text-stone-600 leading-relaxed">Removes surface grime and joint weeds, finishes with a chemical treatment for organic growth, and resands block joints so blocks stay locked under foot and vehicle traffic.</p>
         </div>
       </div>
-      <div class="group py-7 border-b border-stone-200 flex items-start sm:items-center gap-5 hover:pl-3 transition-[padding] duration-300">
-        <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 group-hover:bg-accent2 group-hover:scale-105 transition-all duration-300 mt-1 sm:mt-0"><i data-lucide="layout-grid" class="w-4.5 h-4.5 text-accent2 group-hover:text-white transition-colors duration-300"></i></span>
-        <div class="flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5">
-          <h3 class="font-display font-semibold text-xl text-stone-900">Patio Cleaning</h3>
-          <p class="text-sm text-stone-500 sm:max-w-md sm:text-right">For patio cleaning surfaces such as sandstone or slabs we typically use a rotary surface cleaner to make sure we don't leave any streaks and as with driveway cleaning we finish with a chemical treatment to get rid of organic growth that pressured water alone can't remove.</p>
+
+      <div class="py-5 sm:py-6 flex items-start gap-4">
+        <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="layout-grid" class="w-4 h-4 text-accent2"></i>
+        </span>
+        <div class="flex-1 grid sm:grid-cols-12 gap-1.5 sm:gap-6 items-baseline">
+          <h3 class="sm:col-span-4 font-display font-semibold text-xl text-stone-900">Patio Cleaning</h3>
+          <p class="sm:col-span-8 text-sm text-stone-600 leading-relaxed">Rotary surface cleaning on sandstone, slabs and paving to avoid wand streaks, followed by treatment to clear algae and organic staining.</p>
         </div>
       </div>
-      <div class="group py-7 border-b border-stone-200 flex items-start sm:items-center gap-5 hover:pl-3 transition-[padding] duration-300">
-        <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 group-hover:bg-accent2 group-hover:scale-105 transition-all duration-300 mt-1 sm:mt-0"><i data-lucide="flask-conical" class="w-4.5 h-4.5 text-accent2 group-hover:text-white transition-colors duration-300"></i></span>
-        <div class="flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5">
-          <h3 class="font-display font-semibold text-xl text-stone-900">Chemical Treatments (Soft Washing)</h3>
-          <p class="text-sm text-stone-500 sm:max-w-md sm:text-right">Chemical treatment is done using an X-Jet chemical sprayer leaving an even distribution of sodium hypochlorite with dwells longer than normal hand pumps because we spray it with a mix of surfactant (soap) to help the chemical stick to the surface longer before we rinse. All surrounding plants are soaked before application and then again after to dilute any possible runoff to an amount which keeps plants safe.</p>
+
+      <div class="py-5 sm:py-6 flex items-start gap-4">
+        <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="flask-conical" class="w-4 h-4 text-accent2"></i>
+        </span>
+        <div class="flex-1 grid sm:grid-cols-12 gap-1.5 sm:gap-6 items-baseline">
+          <h3 class="sm:col-span-4 font-display font-semibold text-xl text-stone-900">Soft Washing</h3>
+          <p class="sm:col-span-8 text-sm text-stone-600 leading-relaxed">Applied via X-Jet sprayer with surfactant so solution clings and treats moss, algae and mould at the root. Surrounding plants are pre-soaked and rinsed thoroughly before and after.</p>
         </div>
       </div>
-      <div class="group py-7 border-b border-stone-200 flex items-start sm:items-center gap-5 hover:pl-3 transition-[padding] duration-300">
-        <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 group-hover:bg-accent2 group-hover:scale-105 transition-all duration-300 mt-1 sm:mt-0"><i data-lucide="droplets" class="w-4.5 h-4.5 text-accent2 group-hover:text-white transition-colors duration-300"></i></span>
-        <div class="flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5">
-          <h3 class="font-display font-semibold text-xl text-stone-900">Fascia, Soffit &amp; Gutter Cleaning</h3>
-          <p class="text-sm text-stone-500 sm:max-w-md sm:text-right">Cleaning of fascias, soffits and gutters using extendable poles. First comes a once over with a soap mixture to agitate and then a rinse with water to leave a clean bright finish.</p>
+
+      <div class="py-5 sm:py-6 flex items-start gap-4">
+        <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="droplets" class="w-4 h-4 text-accent2"></i>
+        </span>
+        <div class="flex-1 grid sm:grid-cols-12 gap-1.5 sm:gap-6 items-baseline">
+          <h3 class="sm:col-span-4 font-display font-semibold text-xl text-stone-900">Fascias, Soffits &amp; Gutters</h3>
+          <p class="sm:col-span-8 text-sm text-stone-600 leading-relaxed">Reach-pole washing with detergent agitation and clean rinsing to brighten roofline plastics and trim without high-pressure damage.</p>
         </div>
       </div>
     </div>
 
-    <p class="mt-8 text-sm text-stone-500 flex items-center gap-2"><i data-lucide="gauge" class="w-4 h-4 text-accent2 shrink-0"></i> Powered by professional-grade equipment running up to 4,000 PSI, matched to the right pressure for every surface.</p>
+    <p class="mt-6 text-xs sm:text-sm text-stone-500 flex items-center gap-2">
+      <i data-lucide="gauge" class="w-4 h-4 text-accent2 shrink-0"></i>
+      Equipment up to 4,000 PSI, adjusted to match each surface safely.
+    </p>
   </div>
 </section>
 
 <!-- ============================================================
      THE PROCESS
 ============================================================= -->
-<section id="process" class="py-20 md:py-28 bg-stone-50 border-t border-stone-200">
-  <div class="max-w-7xl mx-auto px-6 md:px-8">
-    <div class="flex items-center gap-3 mb-4">
-      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="" class="w-6 h-6 object-contain">
-      <span class="text-xs font-bold uppercase tracking-wider text-accent2">Step-By-Step Method</span>
+<section id="process" class="py-14 md:py-24 bg-stone-50 border-t border-stone-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-2.5 mb-3">
+      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
+      <span class="text-xs font-bold uppercase tracking-wider text-accent2">How It Works</span>
     </div>
-    <h2 class="font-display font-bold text-3xl md:text-5xl text-stone-900 tracking-tight max-w-2xl mb-14 md:mb-16">
+    <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight max-w-2xl mb-8 md:mb-12">
       Four stages, start to finish
     </h2>
 
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-      <div>
-        <div class="aspect-video bg-zinc-950 relative overflow-hidden shadow-sm">
-          <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-xl px-3 py-1">01</span>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-white border border-stone-200 rounded-sm overflow-hidden shadow-xs">
+        <div class="aspect-video bg-zinc-950 relative">
+          <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-lg px-2.5 py-0.5">01</span>
           <video class="process-video w-full h-full object-cover" muted loop playsinline preload="none" data-src="images/stage 1.mp4" aria-label="Pressure washing stage"></video>
         </div>
-        <h3 class="font-display font-semibold text-lg text-stone-900 mt-4 mb-1.5">Pressure wash</h3>
-        <p class="text-sm text-stone-500 leading-relaxed">Pressure washing with either turbo nozzle or rotary surface cleaner.</p>
+        <div class="p-4">
+          <h3 class="font-display font-semibold text-lg text-stone-900 mb-1">Pressure wash</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">Turbo nozzle or rotary surface cleaner matched to the paving.</p>
+        </div>
       </div>
-      <div>
-        <div class="aspect-video bg-zinc-950 relative overflow-hidden shadow-sm">
-          <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-xl px-3 py-1">02</span>
+
+      <div class="bg-white border border-stone-200 rounded-sm overflow-hidden shadow-xs">
+        <div class="aspect-video bg-zinc-950 relative">
+          <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-lg px-2.5 py-0.5">02</span>
           <video class="process-video w-full h-full object-cover" muted loop playsinline preload="none" data-src="images/stage 2.mp4" aria-label="Chemical treatment stage"></video>
         </div>
-        <h3 class="font-display font-semibold text-lg text-stone-900 mt-4 mb-1.5">Chemical treatment</h3>
-        <p class="text-sm text-stone-500 leading-relaxed">Chemical treatment to remove what water alone can't remove by hitting the organic growth.</p>
+        <div class="p-4">
+          <h3 class="font-display font-semibold text-lg text-stone-900 mb-1">Chemical treatment</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">Targets organic growth that water pressure alone leaves behind.</p>
+        </div>
       </div>
-      <div>
-        <div class="aspect-video bg-zinc-950 relative overflow-hidden shadow-sm">
-          <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-xl px-3 py-1">03</span>
+
+      <div class="bg-white border border-stone-200 rounded-sm overflow-hidden shadow-xs">
+        <div class="aspect-video bg-zinc-950 relative">
+          <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-lg px-2.5 py-0.5">03</span>
           <video class="process-video w-full h-full object-cover" muted loop playsinline preload="none" data-src="images/stage 3.mp4" aria-label="Resanding stage"></video>
         </div>
-        <h3 class="font-display font-semibold text-lg text-stone-900 mt-4 mb-1.5">Resanding</h3>
-        <p class="text-sm text-stone-500 leading-relaxed">Resanding to secure the blocks, as without they can start to shift.</p>
+        <div class="p-4">
+          <h3 class="font-display font-semibold text-lg text-stone-900 mb-1">Resanding</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">Refills block joints to lock paving in place and prevent shifting.</p>
+        </div>
       </div>
-      <div>
-        <div class="aspect-video bg-zinc-950 relative overflow-hidden shadow-sm">
-          <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-xl px-3 py-1">04</span>
+
+      <div class="bg-white border border-stone-200 rounded-sm overflow-hidden shadow-xs">
+        <div class="aspect-video bg-zinc-950 relative">
+          <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-lg px-2.5 py-0.5">04</span>
           <video class="process-video w-full h-full object-cover" muted loop playsinline preload="none" data-src="images/stage 4.MP4" aria-label="Leaf blowing stage"></video>
         </div>
-        <h3 class="font-display font-semibold text-lg text-stone-900 mt-4 mb-1.5">Leaf blowing excess sand</h3>
-        <p class="text-sm text-stone-500 leading-relaxed">Leaf blowing all the excess sand off meaning no excess sand is on the surface.</p>
+        <div class="p-4">
+          <h3 class="font-display font-semibold text-lg text-stone-900 mb-1">Tidy finish</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">Blows off excess sand so the surface is clean and ready to use.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -378,55 +375,61 @@
 <!-- ============================================================
      ABOUT MAX
 ============================================================= -->
-<section id="about" class="py-20 md:py-28 bg-white border-t border-stone-200">
-  <div class="max-w-7xl mx-auto px-6 md:px-8 grid md:grid-cols-2 gap-14 items-center">
-    <div class="order-2 md:order-1 flex flex-col gap-4">
-      <div class="grid grid-cols-2 gap-4">
-        <div class="relative aspect-[4/5] border border-stone-200 overflow-hidden shadow-md rounded-sm">
+<section id="about" class="py-14 md:py-24 bg-white border-t border-stone-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <div class="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-3.5">
+      <div class="grid grid-cols-2 gap-3.5">
+        <div class="aspect-[4/3] border border-stone-200 overflow-hidden rounded-sm">
           <img src="images/me at board.JPG" width="1600" height="1066" loading="lazy" decoding="async" alt="Max Loebnau at board" class="w-full h-full object-cover">
         </div>
-        <div class="relative aspect-[4/5] border border-stone-200 overflow-hidden shadow-md rounded-sm">
+        <div class="aspect-[4/3] border border-stone-200 overflow-hidden rounded-sm">
           <img src="images/me with cheque.JPG" width="1600" height="1200" loading="lazy" decoding="async" alt="Max Loebnau with cheque" class="w-full h-full object-cover">
         </div>
       </div>
-      <div class="relative aspect-[16/9] border border-stone-200 overflow-hidden shadow-md rounded-sm">
+      <div class="aspect-[16/9] border border-stone-200 overflow-hidden rounded-sm">
         <img src="images/pressure perfect into ground.jpeg" width="1600" height="840" loading="lazy" decoding="async" alt="Pressure Perfect equipment" class="w-full h-full object-cover">
       </div>
     </div>
 
-    <div class="order-1 md:order-2">
-      <div class="flex items-center gap-3 mb-4">
-        <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="" class="w-6 h-6 object-contain">
+    <div class="order-1 lg:order-2 lg:col-span-6">
+      <div class="flex items-center gap-2.5 mb-3">
+        <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
         <span class="text-xs font-bold uppercase tracking-wider text-accent2">Local Owner &amp; Operator</span>
       </div>
-      <h2 class="font-display font-bold text-3xl md:text-5xl text-stone-900 tracking-tight mb-6">
+      <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight mb-5">
         My story
       </h2>
-      <p class="text-stone-600 leading-relaxed mb-4 max-w-md">
-        Hi, I'm Max, a 19-year-old born and raised in East Belfast. I started Pressure Perfect because I wanted to build a home service based business that I could learn everything about in order to do a great job for people in my area!
-      </p>
-      <p class="text-stone-600 leading-relaxed mb-4 max-w-md">
-        I'm studying International Business at Queen's while building this business. That means I'm not a faceless company. When you book with Pressure Perfect, you get me, turning up on time, treating your home like I would my own, and not leaving until I'm happy with it.
-      </p>
-      <p class="text-stone-600 leading-relaxed mb-8 max-w-md">
-        So far I've cleaned for 50+ customers across Greater Belfast, and I'm proud of my 5-star Google rating from 20+ reviews. Most of my work comes from neighbours recommending me to neighbours, and that's how I like it. Based in East Belfast and covering the Greater Belfast area.
-      </p>
+      <div class="space-y-3.5 text-sm sm:text-base text-stone-600 leading-relaxed max-w-xl">
+        <p>
+          Hi, I'm Max, born and raised in East Belfast. I started Pressure Perfect to build a reliable exterior cleaning service for homeowners across Greater Belfast.
+        </p>
+        <p>
+          Studying International Business at Queen's while running this business means you deal directly with me from quote to finish—turning up when promised and taking care of your property as if it were my own.
+        </p>
+        <p>
+          With 50+ completed jobs and a 5-star Google rating from 20+ local reviews, most of my work comes from word of mouth and neighbour recommendations.
+        </p>
+      </div>
 
-      <div class="flex divide-x divide-stone-200 border-t border-stone-200 pt-6 max-w-md">
-        <div class="pr-6">
-          <p class="font-display font-extrabold text-3xl md:text-4xl text-accent2">50+</p>
-          <p class="text-xs text-stone-500 mt-1">Jobs completed</p>
+      <div class="grid grid-cols-3 divide-x divide-stone-200 border-t border-stone-200 mt-7 pt-6 max-w-md">
+        <div class="pr-4">
+          <p class="font-display font-extrabold text-2xl sm:text-3xl text-accent2">50+</p>
+          <p class="text-xs text-stone-500 mt-0.5">Jobs completed</p>
         </div>
-        <div class="px-6">
-          <p class="font-display font-extrabold text-3xl md:text-4xl text-accent2">5.0</p>
-          <p class="text-xs text-stone-500 mt-1">Google rating</p>
+        <div class="px-4">
+          <p class="font-display font-extrabold text-2xl sm:text-3xl text-accent2">5.0</p>
+          <p class="text-xs text-stone-500 mt-0.5">Google rating</p>
         </div>
-        <div class="pl-6">
-          <p class="font-display font-extrabold text-3xl md:text-4xl text-accent2">100%</p>
-          <p class="text-xs text-stone-500 mt-1">Belfast owned</p>
+        <div class="pl-4">
+          <p class="font-display font-extrabold text-2xl sm:text-3xl text-accent2">100%</p>
+          <p class="text-xs text-stone-500 mt-0.5">Belfast owned</p>
         </div>
       </div>
-      <p class="mt-5 text-sm text-stone-500 max-w-md flex items-start gap-2"><i data-lucide="ruler" class="w-4 h-4 text-accent2 shrink-0 mt-0.5"></i> Every job is quoted per square metre, so you know the cost upfront — fair, transparent pricing.</p>
+
+      <p class="mt-5 text-xs sm:text-sm text-stone-500 max-w-xl flex items-start gap-2">
+        <i data-lucide="ruler" class="w-4 h-4 text-accent2 shrink-0 mt-0.5"></i>
+        Quoted clearly by square metre so you know the price upfront.
+      </p>
     </div>
   </div>
 </section>
@@ -434,39 +437,36 @@
 <!-- ============================================================
      GOOGLE REVIEWS
 ============================================================= -->
-<section id="reviews" class="py-20 md:py-28 bg-stone-50 border-t border-stone-200">
-  <div class="max-w-4xl mx-auto px-6 md:px-8">
-    <div class="text-center mb-12">
-      <div class="inline-flex items-center justify-center gap-2 mb-3">
-        <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="" class="w-8 h-8 object-contain">
-      </div>
-      <h2 class="font-display font-bold text-3xl md:text-5xl text-stone-900 tracking-tight mb-7">Belfast homeowners agree</h2>
+<section id="reviews" class="py-14 md:py-24 bg-stone-50 border-t border-stone-200">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 md:mb-10">
+      <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight mb-4">Belfast homeowners agree</h2>
 
-      <div class="inline-flex flex-col items-center gap-2">
-        <span class="font-display font-extrabold text-5xl text-stone-900">5.0</span>
-        <div class="flex gap-1 text-accent2" aria-hidden="true" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.15));">
+      <div class="inline-flex flex-col items-center gap-1.5">
+        <span class="font-display font-extrabold text-4xl sm:text-5xl text-stone-900">5.0</span>
+        <div class="flex gap-1 text-accent2" aria-hidden="true">
           <i data-lucide="star" class="w-5 h-5 fill-current"></i>
           <i data-lucide="star" class="w-5 h-5 fill-current"></i>
           <i data-lucide="star" class="w-5 h-5 fill-current"></i>
           <i data-lucide="star" class="w-5 h-5 fill-current"></i>
           <i data-lucide="star" class="w-5 h-5 fill-current"></i>
         </div>
-        <p class="text-sm text-stone-500">20+ five-star reviews from homeowners across Belfast on Google</p>
+        <p class="text-xs sm:text-sm text-stone-500">20+ five-star reviews on Google</p>
       </div>
     </div>
 
-    <div class="border border-dashed border-stone-300 bg-white p-10 md:p-16 text-center shadow-sm">
+    <div class="border border-stone-200 rounded-sm bg-white p-6 sm:p-10 text-center shadow-xs">
       <script src="https://elfsightcdn.com/platform.js" async></script>
       <div class="elfsight-app-b3cc03d2-ef7f-4d80-b79c-ce8ad219d098" data-elfsight-app-lazy></div>
 
       <div class="mt-8 pt-8 border-t border-stone-200 flex flex-col items-center justify-center">
-        <img src="images/Qr to google business reviews.png" width="500" height="500" loading="lazy" decoding="async" alt="QR to Google Business Reviews" class="w-36 h-36 object-contain mb-3">
-        <p class="text-xs text-stone-500">Scan to leave a Google review directly</p>
+        <img src="images/Qr to google business reviews.png" width="500" height="500" loading="lazy" decoding="async" alt="QR code to leave a Google review" class="w-32 h-32 object-contain mb-2.5">
+        <p class="text-xs text-stone-500">Scan to leave a Google review</p>
       </div>
     </div>
 
-    <div class="text-center mt-10">
-      <a href="https://reviewthis.biz/PressurePerfect" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-stone-300 text-stone-900 font-semibold px-6 py-3 hover:bg-accent2 hover:border-accent2 hover:text-white transition-colors duration-300">
+    <div class="text-center mt-7">
+      <a href="https://reviewthis.biz/PressurePerfect" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-stone-300 bg-white text-stone-900 font-semibold text-sm px-6 py-3 hover:bg-accent2 hover:border-accent2 hover:text-white transition-colors duration-300">
         Leave us a review
       </a>
     </div>
@@ -474,158 +474,126 @@
 </section>
 
 <!-- ============================================================
-     BEFORE & AFTER
+     BEFORE & AFTER GALLERY
 ============================================================= -->
-<section id="before-after" class="py-20 md:py-28 bg-white border-t border-stone-200">
-  <div class="max-w-6xl mx-auto px-6 md:px-8">
-    <div class="flex items-center gap-3 mb-4">
-      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="" class="w-6 h-6 object-contain">
-      <span class="text-xs font-bold uppercase tracking-wider text-accent2">Quality Transformations</span>
+<section id="before-after" class="py-14 md:py-24 bg-white border-t border-stone-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-2.5 mb-3">
+      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
+      <span class="text-xs font-bold uppercase tracking-wider text-accent2">Recent Work</span>
     </div>
-    <h2 class="font-display font-bold text-3xl md:text-5xl text-stone-900 tracking-tight mb-12 md:mb-16">Before &amp; After</h2>
+    <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight mb-8 md:mb-12">Before &amp; After</h2>
 
-    <div class="grid sm:grid-cols-2 gap-5 md:gap-6">
-
-      <!-- Pair 1 -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/1.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 1" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/2.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 1" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+    <div class="grid sm:grid-cols-2 gap-4 sm:gap-6">
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/1.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 1" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/2.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 1" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 2 — Michael's Driveway -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/3.jpeg" width="1800" height="1350" loading="lazy" decoding="async" alt="Before pressure washing — Michael's driveway" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/4.JPG" width="1600" height="1200" loading="lazy" decoding="async" alt="After pressure washing — Michael's driveway" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/3.jpeg" width="1800" height="1350" loading="lazy" decoding="async" alt="Before pressure washing — project 2" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/4.JPG" width="1600" height="1200" loading="lazy" decoding="async" alt="After pressure washing — project 2" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 3 -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/5.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 3" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/6.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 3" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/5.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 3" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/6.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 3" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 4 -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/7.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 4" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/8.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 4" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/7.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 4" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/8.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 4" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 5 -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/9.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 5" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/10.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 5" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/9.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 5" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/10.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 5" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 6 -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/11.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 6" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/12.JPG" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 6" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/11.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 6" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/12.JPG" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 6" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 7 -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/13.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 7" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/14.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 7" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/13.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 7" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/14.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 7" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 8 -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/15.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 8" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/16.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 8" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/15.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 8" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/16.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 8" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 9 — Original hero pair -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/17.jpg" width="1284" height="1689" loading="lazy" decoding="async" alt="Before pressure washing — project 9" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/18.jpg" width="1284" height="1676" loading="lazy" decoding="async" alt="After pressure washing — project 9" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/17.jpg" width="1284" height="1689" loading="lazy" decoding="async" alt="Before pressure washing — project 9" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/18.jpg" width="1284" height="1676" loading="lazy" decoding="async" alt="After pressure washing — project 9" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
 
-      <!-- Pair 10 -->
-      <div class="group border border-stone-200 overflow-hidden">
-        <div class="grid grid-cols-2">
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/19.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 10" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
-          </div>
-          <div class="relative aspect-square overflow-hidden">
-            <img src="images/20.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 10" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
-          </div>
+      <div class="border border-stone-200 rounded-sm overflow-hidden grid grid-cols-2 bg-stone-100">
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/19.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 10" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5">Before</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img src="images/20.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="After pressure washing — project 10" class="w-full h-full object-cover">
+          <span class="absolute bottom-2 right-2 text-[10px] font-bold uppercase bg-accent2 text-white px-2 py-0.5">After</span>
         </div>
       </div>
-
     </div>
   </div>
 </section>
@@ -633,79 +601,79 @@
 <!-- ============================================================
      FAQ
 ============================================================= -->
-<section id="faq" class="py-20 md:py-28 bg-stone-50 border-t border-stone-200">
-  <div class="max-w-3xl mx-auto px-6 md:px-8">
-    <div class="flex items-center gap-3 mb-4">
-      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="" class="w-6 h-6 object-contain">
-      <span class="text-xs font-bold uppercase tracking-wider text-accent2">Good To Know</span>
+<section id="faq" class="py-14 md:py-24 bg-stone-50 border-t border-stone-200">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-2.5 mb-3">
+      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
+      <span class="text-xs font-bold uppercase tracking-wider text-accent2">FAQs</span>
     </div>
-    <h2 class="font-display font-bold text-3xl md:text-5xl text-stone-900 tracking-tight mb-12 md:mb-16">
+    <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight mb-8 md:mb-10">
       Frequently asked questions
     </h2>
 
-    <div class="border-t border-stone-200">
-      <details class="faq-item group py-6 border-b border-stone-200">
+    <div class="divide-y divide-stone-200 border-y border-stone-200">
+      <details class="faq-item py-5">
         <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-lg text-stone-900">
           Will sand in my paving joints stop weeds coming back?
           <i data-lucide="plus" class="faq-icon w-5 h-5 text-accent2 shrink-0"></i>
         </summary>
-        <p class="mt-3 text-sm text-stone-500 leading-relaxed max-w-2xl">Not permanently. Sand helps lock the blocks and makes it harder for weeds to take hold, but seeds blow in and settle on top of the sand, so weeds can still grow. We clear out the old growth and joint material, then refill the joints. Regular maintenance is what keeps weeds away long term.</p>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">Not permanently. Sand helps lock the blocks and makes it harder for weeds to take hold, but seeds blow in and settle on top of the sand, so weeds can still grow. We clear out the old growth and joint material, then refill the joints. Regular maintenance is what keeps weeds away long term.</p>
       </details>
 
-      <details class="faq-item group py-6 border-b border-stone-200">
+      <details class="faq-item py-5">
         <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-lg text-stone-900">
           Will bleach damage my plants and lawn?
           <i data-lucide="plus" class="faq-icon w-5 h-5 text-accent2 shrink-0"></i>
         </summary>
-        <p class="mt-3 text-sm text-stone-500 leading-relaxed max-w-2xl">No, because we take precautions. We pre-soak surrounding plants and grass with clean water, use a carefully measured bleach ratio matched to the surface (much weaker for delicate surfaces than for heavily stained stone), and rinse everything again afterwards. This protects your plants and still kills the algae and moss.</p>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">No, because we take precautions. We pre-soak surrounding plants and grass with clean water, use a carefully measured bleach ratio matched to the surface (much weaker for delicate surfaces than for heavily stained stone), and rinse everything again afterwards. This protects your plants and still kills the algae and moss.</p>
       </details>
 
-      <details class="faq-item group py-6 border-b border-stone-200">
+      <details class="faq-item py-5">
         <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-lg text-stone-900">
           What is softwashing, and how is it different from pressure washing?
           <i data-lucide="plus" class="faq-icon w-5 h-5 text-accent2 shrink-0"></i>
         </summary>
-        <p class="mt-3 text-sm text-stone-500 leading-relaxed max-w-2xl">Softwashing uses low pressure and a cleaning solution to kill algae, moss and mould at the root. Pressure washing relies on force. We use soft methods on delicate surfaces like fascia, soffits and render, and higher pressure only where the surface can take it.</p>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">Softwashing uses low pressure and a cleaning solution to kill algae, moss and mould at the root. Pressure washing relies on force. We use soft methods on delicate surfaces like fascia, soffits and render, and higher pressure only where the surface can take it.</p>
       </details>
 
-      <details class="faq-item group py-6 border-b border-stone-200">
+      <details class="faq-item py-5">
         <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-lg text-stone-900">
           Will pressure washing damage my driveway or patio?
           <i data-lucide="plus" class="faq-icon w-5 h-5 text-accent2 shrink-0"></i>
         </summary>
-        <p class="mt-3 text-sm text-stone-500 leading-relaxed max-w-2xl">Not when it's done properly. We match the pressure, nozzle and distance to your surface, whether that's block paving, concrete, tarmac or natural stone. Damage usually comes from too much pressure on the wrong surface.</p>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">Not when it's done properly. We match the pressure, nozzle and distance to your surface, whether that's block paving, concrete, tarmac or natural stone. Damage usually comes from too much pressure on the wrong surface.</p>
       </details>
 
-      <details class="faq-item group py-6 border-b border-stone-200">
+      <details class="faq-item py-5">
         <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-lg text-stone-900">
           Will the stains come out completely?
           <i data-lucide="plus" class="faq-icon w-5 h-5 text-accent2 shrink-0"></i>
         </summary>
-        <p class="mt-3 text-sm text-stone-500 leading-relaxed max-w-2xl">Algae, moss, dirt and most weather staining do. Oil, rust and deep-set stains may fade without disappearing entirely. We'll tell you honestly what to expect before we start.</p>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">Algae, moss, dirt and most weather staining do. Oil, rust and deep-set stains may fade without disappearing entirely. We'll tell you honestly what to expect before we start.</p>
       </details>
 
-      <details class="faq-item group py-6 border-b border-stone-200">
+      <details class="faq-item py-5">
         <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-lg text-stone-900">
           How long will the results last?
           <i data-lucide="plus" class="faq-icon w-5 h-5 text-accent2 shrink-0"></i>
         </summary>
-        <p class="mt-3 text-sm text-stone-500 leading-relaxed max-w-2xl">It depends on shade, rainfall and surface. In Belfast's damp climate, shaded areas can turn green again within 12 to 24 months, while sunnier areas last longer. Regular cleaning keeps it from building up.</p>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">It depends on shade, rainfall and surface. In Belfast's damp climate, shaded areas can turn green again within 12 to 24 months, while sunnier areas last longer. Regular cleaning keeps it from building up.</p>
       </details>
 
-      <details class="faq-item group py-6 border-b border-stone-200">
+      <details class="faq-item py-5">
         <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-lg text-stone-900">
           Is it safe for my kids and pets?
           <i data-lucide="plus" class="faq-icon w-5 h-5 text-accent2 shrink-0"></i>
         </summary>
-        <p class="mt-3 text-sm text-stone-500 leading-relaxed max-w-2xl">Yes. Once the area has been rinsed and has dried, it's safe. We'll tell you how long to keep pets and children off. Typically once the area is dry, it is safe for kids and pets.</p>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">Yes. Once the area has been rinsed and has dried, it's safe. We'll tell you how long to keep pets and children off. Typically once the area is dry, it is safe for kids and pets.</p>
       </details>
 
-      <details class="faq-item group py-6 border-b border-stone-200">
+      <details class="faq-item py-5">
         <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-lg text-stone-900">
           Is bleach safe for the environment?
           <i data-lucide="plus" class="faq-icon w-5 h-5 text-accent2 shrink-0"></i>
         </summary>
-        <p class="mt-3 text-sm text-stone-500 leading-relaxed max-w-2xl">In diluted form, sodium hypochlorite breaks down quickly into salt and water. We control runoff and dilute carefully. It is pretty much a concentrated version of your standard household bleach.</p>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">In diluted form, sodium hypochlorite breaks down quickly into salt and water. We control runoff and dilute carefully. It is pretty much a concentrated version of your standard household bleach.</p>
       </details>
     </div>
   </div>
@@ -714,25 +682,25 @@
 <!-- ============================================================
      WHATSAPP BOOKING FLOW
 ============================================================= -->
-<section id="booking" class="py-20 md:py-28 bg-stone-50 border-t border-stone-200">
-  <div class="max-w-3xl mx-auto px-6 md:px-8">
-    <div class="text-center mb-12">
+<section id="booking" class="py-14 md:py-24 bg-white border-t border-stone-200">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 md:mb-10">
       <div class="inline-flex items-center justify-center mb-3 p-2.5 rounded-full bg-accent2/10">
-        <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="" class="w-10 h-10 object-contain">
+        <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-9 h-9 object-contain">
       </div>
-      <h2 class="font-display font-bold text-3xl md:text-5xl text-stone-900 tracking-tight mb-4">Enquire obligation free in under 60 seconds</h2>
-      <p class="text-stone-600">Tell us what you need and we'll reply on WhatsApp, usually within the hour. No commitment required.</p>
+      <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight mb-3">Get a free WhatsApp quote</h2>
+      <p class="text-sm sm:text-base text-stone-600">Takes under 60 seconds—no obligation, usually replied to within the hour.</p>
     </div>
 
-    <form id="bookingForm" class="border border-stone-200 bg-white p-6 md:p-10 grid sm:grid-cols-2 gap-5 shadow-sm">
-      <div class="sm:col-span-2">
-        <label for="bookName" class="block text-xs font-semibold text-stone-500 mb-2">Your name</label>
-        <input type="text" id="bookName" autocomplete="name" placeholder="e.g. Sarah McKee" class="w-full bg-white border border-stone-300 rounded-md px-4 py-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-accent2 focus:ring-2 focus:ring-accent2/30 transition-colors">
+    <form id="bookingForm" class="border border-stone-200 rounded-sm bg-stone-50 p-5 sm:p-8 space-y-4">
+      <div>
+        <label for="bookName" class="block text-xs font-semibold text-stone-600 mb-1.5">Your name</label>
+        <input type="text" id="bookName" autocomplete="name" placeholder="e.g. Sarah McKee" class="w-full bg-white border border-stone-300 rounded-md px-4 py-3 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-accent2 focus:ring-2 focus:ring-accent2/25">
       </div>
 
-      <div class="sm:col-span-2">
-        <label for="bookService" class="block text-xs font-semibold text-stone-500 mb-2">Service</label>
-        <select id="bookService" required class="w-full appearance-none bg-white border border-stone-300 rounded-md pl-4 pr-10 py-3.5 text-base text-stone-900 cursor-pointer focus:outline-none focus:border-accent2 focus:ring-2 focus:ring-accent2/30 transition-colors bg-no-repeat" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%2720%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2378716c%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpolyline points=%276 9 12 15 18 9%27/%3E%3C/svg%3E'); background-position: right 0.9rem center; background-size: 1.1rem;">
+      <div>
+        <label for="bookService" class="block text-xs font-semibold text-stone-600 mb-1.5">Service</label>
+        <select id="bookService" required class="w-full appearance-none bg-white border border-stone-300 rounded-md pl-4 pr-10 py-3 text-base text-stone-900 cursor-pointer focus:outline-none focus:border-accent2 focus:ring-2 focus:ring-accent2/25 bg-no-repeat" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%2720%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2378716c%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpolyline points=%276 9 12 15 18 9%27/%3E%3C/svg%3E'); background-position: right 0.9rem center; background-size: 1.1rem;">
           <option value="" disabled selected>Select a service</option>
           <option>Driveway Cleaning</option>
           <option>Patio Cleaning</option>
@@ -742,12 +710,12 @@
         </select>
       </div>
 
-      <div class="sm:col-span-2">
-        <label for="bookAddress" class="block text-xs font-semibold text-stone-500 mb-2">Street &amp; postcode</label>
-        <input type="text" id="bookAddress" required autocomplete="street-address" placeholder="e.g. 14 Stranmillis Road, BT9 5AJ" class="w-full bg-white border border-stone-300 rounded-md px-4 py-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-accent2 focus:ring-2 focus:ring-accent2/30 transition-colors">
+      <div>
+        <label for="bookAddress" class="block text-xs font-semibold text-stone-600 mb-1.5">Street &amp; postcode</label>
+        <input type="text" id="bookAddress" required autocomplete="street-address" placeholder="e.g. 14 Stranmillis Road, BT9 5AJ" class="w-full bg-white border border-stone-300 rounded-md px-4 py-3 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-accent2 focus:ring-2 focus:ring-accent2/25">
       </div>
 
-      <button type="submit" class="notch sm:col-span-2 mt-2 inline-flex items-center justify-center gap-2 bg-accent text-white font-semibold text-base px-7 py-4 hover:shadow-glow hover:brightness-105 transition-all duration-300">
+      <button type="submit" class="notch w-full mt-2 inline-flex items-center justify-center gap-2 bg-accent text-white font-semibold text-base px-6 py-3.5 hover:shadow-glow hover:brightness-105 transition-all duration-300">
         <i class="fa-brands fa-whatsapp text-xl"></i> Send via WhatsApp
       </button>
     </form>
@@ -757,53 +725,52 @@
 <!-- ============================================================
      FOOTER
 ============================================================= -->
-<footer class="bg-stone-100 border-t border-stone-200 pt-16 pb-8">
-  <div class="max-w-7xl mx-auto px-6 md:px-8">
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-      <div class="lg:col-span-2">
-        <a href="#" class="flex items-center gap-3 font-display font-extrabold text-lg text-stone-900 mb-4 uppercase">
-          <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" alt="Pressure Perfect Belfast logo" class="h-9 w-9 object-contain shrink-0">
-          Pressure Perfect Belfast
-        </a>
-        <p class="text-sm text-stone-500 leading-relaxed max-w-sm mb-4">
-          Professional pressure washing and exterior restoration, owned and operated by Max Loebnau. Based in East Belfast and proudly serving the wider Greater Belfast area.
-        </p>
-        <div class="flex gap-3">
-          <a href="https://instagram.com/pressureperfectbelfast" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 border border-stone-300 flex items-center justify-center text-stone-500 hover:bg-accent2 hover:border-accent2 hover:text-white transition-colors"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#" aria-label="WhatsApp" class="w-9 h-9 border border-stone-300 flex items-center justify-center text-stone-500 hover:bg-accent2 hover:border-accent2 hover:text-white transition-colors"><i class="fa-brands fa-whatsapp"></i></a>
-        </div>
+<footer class="bg-stone-100 border-t border-stone-200 py-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <div class="lg:col-span-2">
+      <a href="#" class="flex items-center gap-2.5 font-display font-extrabold text-lg text-stone-900 mb-3 uppercase">
+        <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="Pressure Perfect Belfast logo" class="h-8 w-8 object-contain shrink-0">
+        Pressure Perfect Belfast
+      </a>
+      <p class="text-sm text-stone-500 leading-relaxed max-w-sm mb-4">
+        Pressure washing, soft washing and exterior cleaning across Greater Belfast, run by Max Loebnau.
+      </p>
+      <div class="flex gap-2.5">
+        <a href="https://instagram.com/pressureperfectbelfast" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 border border-stone-300 bg-white flex items-center justify-center text-stone-600 hover:bg-accent2 hover:border-accent2 hover:text-white transition-colors"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" id="footerWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-9 h-9 border border-stone-300 bg-white flex items-center justify-center text-stone-600 hover:bg-accent2 hover:border-accent2 hover:text-white transition-colors"><i class="fa-brands fa-whatsapp"></i></a>
       </div>
+    </div>
 
-      <div>
-        <p class="text-xs font-semibold text-stone-500 mb-4">Quick links</p>
-        <ul class="space-y-3 text-sm text-stone-600">
-          <li><a href="#services" class="hover:text-accent2 transition-colors">Services</a></li>
-          <li><a href="#process" class="hover:text-accent2 transition-colors">The Process</a></li>
-          <li><a href="#about" class="hover:text-accent2 transition-colors">About Max</a></li>
-          <li><a href="#reviews" class="hover:text-accent2 transition-colors">Reviews</a></li>
-          <li><a href="#before-after" class="hover:text-accent2 transition-colors">Before &amp; After</a></li>
-          <li><a href="#faq" class="hover:text-accent2 transition-colors">FAQs</a></li>
-        </ul>
-      </div>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3">Quick links</p>
+      <ul class="space-y-2 text-sm text-stone-600">
+        <li><a href="#services" class="hover:text-accent2 transition-colors">Services</a></li>
+        <li><a href="#process" class="hover:text-accent2 transition-colors">The Process</a></li>
+        <li><a href="#about" class="hover:text-accent2 transition-colors">About Max</a></li>
+        <li><a href="#reviews" class="hover:text-accent2 transition-colors">Reviews</a></li>
+        <li><a href="#before-after" class="hover:text-accent2 transition-colors">Before &amp; After</a></li>
+        <li><a href="#faq" class="hover:text-accent2 transition-colors">FAQs</a></li>
+      </ul>
+    </div>
 
-      <div>
-        <p class="text-xs font-semibold text-stone-500 mb-4">Get in touch</p>
-        <ul class="space-y-3 text-sm text-stone-600">
-          <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-accent2"></i> <a href="tel:+447507428074" class="hover:text-accent2 transition-colors">07507 428074</a></li>
-          <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-accent2"></i> <a href="mailto:info@pressureperfectbelfast.co.uk" class="hover:text-accent2 transition-colors">info@pressureperfectbelfast.co.uk</a></li>
-          <li class="flex items-center gap-2"><i class="fa-brands fa-instagram w-4 text-accent2"></i> <a href="https://instagram.com/pressureperfectbelfast" target="_blank" rel="noopener noreferrer" class="hover:text-accent2 transition-colors">@pressureperfectbelfast</a></li>
-          <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-accent2"></i> Greater Belfast, NI</li>
-        </ul>
-      </div>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3">Contact</p>
+      <ul class="space-y-2.5 text-sm text-stone-600">
+        <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-accent2 shrink-0"></i> <a href="tel:+447507428074" class="hover:text-accent2 transition-colors">07507 428074</a></li>
+        <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-accent2 shrink-0"></i> <a href="mailto:info@pressureperfectbelfast.co.uk" class="hover:text-accent2 transition-colors break-all">info@pressureperfectbelfast.co.uk</a></li>
+        <li class="flex items-center gap-2"><i class="fa-brands fa-instagram w-4 text-accent2 shrink-0"></i> <a href="https://instagram.com/pressureperfectbelfast" target="_blank" rel="noopener noreferrer" class="hover:text-accent2 transition-colors">@pressureperfectbelfast</a></li>
+        <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-accent2 shrink-0"></i> Greater Belfast, NI</li>
+      </ul>
     </div>
   </div>
 </footer>
 
-<!-- Floating WhatsApp button -->
-<a href="#" id="floatingWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="Message Pressure Perfect Belfast on WhatsApp"
-   class="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-accent text-white shadow-xl shadow-stone-900/20 flex items-center justify-center hover:scale-110 transition-transform duration-300">
-  <i class="fa-brands fa-whatsapp text-2xl"></i>
-</a>
+<!-- Mobile sticky bottom WhatsApp bar -->
+<div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-stone-50/95 backdrop-blur-md border-t border-stone-200 px-4 py-2.5">
+  <a href="#" id="mobileStickyWhatsApp" target="_blank" rel="noopener noreferrer" class="notch w-full inline-flex items-center justify-center gap-2 bg-accent text-white font-semibold text-sm py-3 shadow-md">
+    <i class="fa-brands fa-whatsapp text-lg"></i> Message Max on WhatsApp
+  </a>
+</div>
 
 <script src="https://unpkg.com/lucide@1.76.0/dist/umd/lucide.js"></script>
 <script>
@@ -812,8 +779,11 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (window.lucide) lucide.createIcons();
 
-    const floatBtn = document.getElementById('floatingWhatsApp');
-    floatBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Max! I'd like to get a quote for pressure washing.")}`;
+    const defaultWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Max! I'd like to get a quote for pressure washing.")}`;
+    const mobileWa = document.getElementById('mobileStickyWhatsApp');
+    const footerWa = document.getElementById('footerWhatsApp');
+    if (mobileWa) mobileWa.href = defaultWaUrl;
+    if (footerWa) footerWa.href = defaultWaUrl;
 
     // Mobile menu toggle
     const menuToggle = document.getElementById('menuToggle');
@@ -837,8 +807,7 @@
     });
     mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
 
-    // ---------- Before / After sliders ----------
-    // Clip-path driven: only triggers GPU compositing, never layout — stays smooth on mobile.
+    // Before / After slider
     document.querySelectorAll('.ba-slider').forEach(slider => {
       const before = slider.querySelector('.ba-before');
       const handle = slider.querySelector('.ba-handle');
@@ -876,27 +845,7 @@
       );
     });
 
-    // ---------- Hero before/after tabs ----------
-    const tabButtons = document.querySelectorAll('[data-ba-tab]');
-    const panels = document.querySelectorAll('[data-ba-panel]');
-    tabButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.baTab;
-        tabButtons.forEach(b => b.setAttribute('aria-selected', String(b === btn)));
-        panels.forEach(p => {
-          const match = p.dataset.baPanel === target;
-          p.classList.toggle('hidden', !match);
-          if (match) {
-            // Upgrade any still-lazy images in the now-visible panel so they fetch immediately.
-            p.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
-          }
-        });
-      });
-    });
-
-    // ---------- Lazy-loaded, autoplay-on-visible process videos ----------
-    // Keeps ~27MB of video off the initial page load; only the clip(s) actually
-    // scrolled into view ever get fetched, and playback pauses off-screen.
+    // Lazy-loaded, autoplay-on-visible process videos
     const videos = document.querySelectorAll('video.process-video');
     if ('IntersectionObserver' in window) {
       const videoObserver = new IntersectionObserver((entries) => {
@@ -916,7 +865,6 @@
       }, { rootMargin: '150px' });
       videos.forEach(v => videoObserver.observe(v));
     } else {
-      // Fallback for very old browsers: just load them normally.
       videos.forEach(v => { v.src = v.dataset.src; v.classList.add('is-ready'); v.play().catch(() => {}); });
     }
 
