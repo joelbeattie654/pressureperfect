@@ -64,7 +64,7 @@
 <style>
   html { background:#FAFAF9; scroll-behavior:smooth; }
   body { background:#FAFAF9; overflow-x:clip; }
-  section[id] { scroll-margin-top: 6.75rem; }
+  section[id] { scroll-margin-top: 5rem; }
   ::selection { background:#1800AD; color:#fff; }
 
   .notch {
@@ -74,7 +74,7 @@
     clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   }
 
-  /* Scroll-driven progress line across top edge */
+  /* Scroll progress hairline */
   @keyframes scroll-grow {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
@@ -86,11 +86,21 @@
     animation-timeline: scroll(root block);
   }
 
-  /* Chapter pill active state */
-  .chapter-link[aria-current="true"] {
-    background: #1800AD;
-    color: #ffffff;
-    border-color: #1800AD;
+  /* Gentle one-shot scroll reveal */
+  .reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Subtle GPU-composited scroll parallax hook */
+  .parallax-frame {
+    will-change: transform;
+    transition: transform 0.12s linear;
   }
 
   /* Before / After slider — identical full-frame layers & GPU clip-path */
@@ -132,7 +142,17 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
-    .scroll-progress { animation: none; transform: scaleX(1); }
+    .reveal-on-scroll {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .parallax-frame {
+      transform: none !important;
+    }
+    .scroll-progress {
+      animation: none;
+      transform: scaleX(1);
+    }
   }
 </style>
 </head>
@@ -150,52 +170,36 @@
 </noscript>
 
 <!-- ============================================================
-     NAVIGATION + EDITORIAL CHAPTER RAIL
+     NAVIGATION
 ============================================================= -->
 <header id="mainNav" class="fixed top-[3px] inset-x-0 z-50 bg-stone-50/90 backdrop-blur-xl border-b border-stone-200/90">
-  <nav class="max-w-6xl mx-auto h-15 md:h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+  <nav class="max-w-6xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
     <a href="#top" class="flex items-center gap-2.5 font-display font-extrabold text-base sm:text-lg tracking-tight text-stone-900 uppercase min-w-0">
       <img src="images/logo pressure perfect.PNG" width="800" height="800" alt="Pressure Perfect Belfast logo" class="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" fetchpriority="high" decoding="async">
       <span class="truncate">Pressure Perfect Belfast</span>
     </a>
 
-    <div class="hidden lg:flex items-center gap-6 text-sm font-medium text-stone-600">
+    <div class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600">
       <a href="#services" class="hover:text-accent2 transition-colors">Services</a>
-      <a href="#process" class="hover:text-accent2 transition-colors">Process</a>
+      <a href="#process" class="hover:text-accent2 transition-colors">The Process</a>
       <a href="#before-after" class="hover:text-accent2 transition-colors">Before &amp; After</a>
       <a href="#about" class="hover:text-accent2 transition-colors">About Max</a>
       <a href="#reviews" class="hover:text-accent2 transition-colors">Reviews</a>
       <a href="#faq" class="hover:text-accent2 transition-colors">FAQs</a>
     </div>
 
-    <div class="flex items-center gap-2">
-      <a href="#booking" class="notch hidden sm:inline-flex items-center gap-2 bg-accent2 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 hover:shadow-glow hover:brightness-105 transition-all shrink-0">
-        <i class="fa-brands fa-whatsapp text-base"></i> Book via WhatsApp
-      </a>
+    <a href="#booking" class="notch hidden md:inline-flex items-center gap-2 bg-accent2 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 hover:shadow-glow hover:brightness-105 transition-all shrink-0">
+      <i class="fa-brands fa-whatsapp text-base"></i> Book via WhatsApp
+    </a>
 
-      <button id="menuToggle" type="button" aria-label="Toggle menu" aria-expanded="false" class="lg:hidden text-stone-900 p-2 rounded-lg hover:bg-stone-200/70 transition-colors shrink-0">
-        <i data-lucide="menu" id="menuIconOpen" class="w-5 h-5"></i>
-        <i data-lucide="x" id="menuIconClose" class="w-5 h-5 hidden"></i>
-      </button>
-    </div>
+    <button id="menuToggle" type="button" aria-label="Toggle menu" aria-expanded="false" class="md:hidden text-stone-900 p-2 rounded-lg hover:bg-stone-200/70 transition-colors shrink-0">
+      <i data-lucide="menu" id="menuIconOpen" class="w-5 h-5"></i>
+      <i data-lucide="x" id="menuIconClose" class="w-5 h-5 hidden"></i>
+    </button>
   </nav>
 
-  <!-- Chapter Index Bar (tracks where you are as you scroll & lets you jump cleanly on mobile/desktop) -->
-  <div class="border-t border-stone-200/70 bg-stone-50/95">
-    <div id="chapterRail" class="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-mono">
-      <a href="#top" data-chapter="top" aria-current="true" class="chapter-link shrink-0 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-600 transition-colors">01 Intro</a>
-      <a href="#services" data-chapter="services" class="chapter-link shrink-0 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-600 transition-colors">02 Services</a>
-      <a href="#process" data-chapter="process" class="chapter-link shrink-0 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-600 transition-colors">03 Process</a>
-      <a href="#before-after" data-chapter="before-after" class="chapter-link shrink-0 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-600 transition-colors">04 Results</a>
-      <a href="#about" data-chapter="about" class="chapter-link shrink-0 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-600 transition-colors">05 Max</a>
-      <a href="#reviews" data-chapter="reviews" class="chapter-link shrink-0 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-600 transition-colors">06 Reviews</a>
-      <a href="#faq" data-chapter="faq" class="chapter-link shrink-0 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-600 transition-colors">07 FAQs</a>
-      <a href="#booking" data-chapter="booking" class="chapter-link shrink-0 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-600 transition-colors">08 Quote</a>
-    </div>
-  </div>
-
-  <!-- Mobile / Tablet Menu Drawer -->
-  <div id="mobileMenu" class="hidden lg:hidden bg-stone-50 border-b border-stone-200 px-4 py-4 space-y-1 text-base font-medium shadow-lg">
+  <!-- Mobile Drawer -->
+  <div id="mobileMenu" class="hidden md:hidden bg-stone-50 border-b border-stone-200 px-4 py-4 space-y-1 text-base font-medium shadow-lg">
     <a href="#services" class="block py-2.5 px-3 rounded-lg text-stone-700 hover:bg-stone-200/60 hover:text-accent2">Services</a>
     <a href="#process" class="block py-2.5 px-3 rounded-lg text-stone-700 hover:bg-stone-200/60 hover:text-accent2">The Process</a>
     <a href="#before-after" class="block py-2.5 px-3 rounded-lg text-stone-700 hover:bg-stone-200/60 hover:text-accent2">Before &amp; After</a>
@@ -209,14 +213,14 @@
 </header>
 
 <!-- ============================================================
-     01 HERO + ALIGNED BEFORE/AFTER SLIDER
+     HERO + ALIGNED BEFORE/AFTER SLIDER
 ============================================================= -->
-<section id="top" class="relative pt-28 pb-14 md:pt-36 md:pb-24 overflow-hidden">
+<section id="top" class="relative pt-24 pb-14 md:pt-32 md:pb-24 overflow-hidden">
   <div class="absolute -top-24 -left-20 w-[440px] h-[440px] bg-accent2/15 rounded-full blur-[130px] pointer-events-none"></div>
   <div class="absolute top-8 right-0 w-[360px] h-[360px] bg-accent/15 rounded-full blur-[130px] pointer-events-none"></div>
 
   <div class="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-    <div class="lg:col-span-6">
+    <div class="lg:col-span-6 reveal-on-scroll is-visible">
       <span class="notch-sm inline-flex items-center gap-2 text-white font-display font-bold text-xs sm:text-sm uppercase tracking-wider px-3.5 py-1.5 mb-4" style="background:linear-gradient(100deg, #1800AD, #27B98D);">
         Clean, Fast, Reliable
       </span>
@@ -257,7 +261,7 @@
     </div>
 
     <!-- Aligned Before / After Slider -->
-    <div class="lg:col-span-6">
+    <div class="lg:col-span-6 parallax-frame" data-parallax="14">
       <div class="ba-slider relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-stone-200 shadow-lg select-none bg-stone-900">
         <img class="ba-layer ba-after" src="images/4.JPG" width="1600" height="1200" alt="Driveway after pressure washing in Belfast" loading="eager" fetchpriority="high" decoding="async">
         <span class="absolute bottom-3.5 right-3.5 text-[11px] font-bold tracking-wider uppercase bg-accent2 text-white px-2.5 py-1 rounded-xs z-10 shadow">After</span>
@@ -281,10 +285,10 @@
 </section>
 
 <!-- ============================================================
-     02 SERVICES
+     SERVICES
 ============================================================= -->
 <section id="services" class="py-14 md:py-24 bg-white border-t border-stone-200">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 reveal-on-scroll">
     <div class="flex items-center gap-2.5 mb-3">
       <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
       <span class="text-xs font-bold uppercase tracking-wider text-accent2">Our Expertise</span>
@@ -294,7 +298,7 @@
     </h2>
 
     <div class="divide-y divide-stone-200 border-y border-stone-200">
-      <div class="py-5 sm:py-6 flex items-start gap-4">
+      <div class="py-5 sm:py-6 flex items-start gap-4 reveal-on-scroll">
         <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 mt-0.5">
           <i data-lucide="car" class="w-4.5 h-4.5 text-accent2"></i>
         </span>
@@ -304,7 +308,7 @@
         </div>
       </div>
 
-      <div class="py-5 sm:py-6 flex items-start gap-4">
+      <div class="py-5 sm:py-6 flex items-start gap-4 reveal-on-scroll">
         <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 mt-0.5">
           <i data-lucide="layout-grid" class="w-4.5 h-4.5 text-accent2"></i>
         </span>
@@ -314,7 +318,7 @@
         </div>
       </div>
 
-      <div class="py-5 sm:py-6 flex items-start gap-4">
+      <div class="py-5 sm:py-6 flex items-start gap-4 reveal-on-scroll">
         <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 mt-0.5">
           <i data-lucide="flask-conical" class="w-4.5 h-4.5 text-accent2"></i>
         </span>
@@ -324,7 +328,7 @@
         </div>
       </div>
 
-      <div class="py-5 sm:py-6 flex items-start gap-4">
+      <div class="py-5 sm:py-6 flex items-start gap-4 reveal-on-scroll">
         <span class="w-10 h-10 rounded-full bg-accent2/10 flex items-center justify-center shrink-0 mt-0.5">
           <i data-lucide="droplets" class="w-4.5 h-4.5 text-accent2"></i>
         </span>
@@ -335,7 +339,7 @@
       </div>
     </div>
 
-    <p class="mt-6 text-xs sm:text-sm text-stone-500 flex items-center gap-2">
+    <p class="mt-6 text-xs sm:text-sm text-stone-500 flex items-center gap-2 reveal-on-scroll">
       <i data-lucide="gauge" class="w-4 h-4 text-accent2 shrink-0"></i>
       Powered by professional-grade equipment running up to 4,000 PSI, matched to the right pressure for every surface.
     </p>
@@ -343,20 +347,22 @@
 </section>
 
 <!-- ============================================================
-     03 THE PROCESS
+     THE PROCESS
 ============================================================= -->
 <section id="process" class="py-14 md:py-24 bg-stone-50 border-t border-stone-200">
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="flex items-center gap-2.5 mb-3">
-      <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
-      <span class="text-xs font-bold uppercase tracking-wider text-accent2">Step-By-Step Method</span>
+    <div class="reveal-on-scroll">
+      <div class="flex items-center gap-2.5 mb-3">
+        <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
+        <span class="text-xs font-bold uppercase tracking-wider text-accent2">Step-By-Step Method</span>
+      </div>
+      <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight max-w-2xl mb-8 md:mb-12">
+        Four stages, start to finish
+      </h2>
     </div>
-    <h2 class="font-display font-bold text-3xl sm:text-5xl text-stone-900 tracking-tight max-w-2xl mb-8 md:mb-12">
-      Four stages, start to finish
-    </h2>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs">
+      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs reveal-on-scroll">
         <div class="aspect-video bg-zinc-950 relative">
           <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-lg px-2.5 py-0.5">01</span>
           <video class="process-video w-full h-full object-cover" muted loop playsinline preload="none" data-src="images/stage 1.mp4" aria-label="Pressure washing stage"></video>
@@ -367,7 +373,7 @@
         </div>
       </div>
 
-      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs">
+      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs reveal-on-scroll">
         <div class="aspect-video bg-zinc-950 relative">
           <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-lg px-2.5 py-0.5">02</span>
           <video class="process-video w-full h-full object-cover" muted loop playsinline preload="none" data-src="images/stage 2.mp4" aria-label="Chemical treatment stage"></video>
@@ -378,7 +384,7 @@
         </div>
       </div>
 
-      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs">
+      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs reveal-on-scroll">
         <div class="aspect-video bg-zinc-950 relative">
           <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-lg px-2.5 py-0.5">03</span>
           <video class="process-video w-full h-full object-cover" muted loop playsinline preload="none" data-src="images/stage 3.mp4" aria-label="Resanding stage"></video>
@@ -389,7 +395,7 @@
         </div>
       </div>
 
-      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs">
+      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs reveal-on-scroll">
         <div class="aspect-video bg-zinc-950 relative">
           <span class="notch-sm absolute top-0 left-0 z-10 bg-accent2 text-white font-display font-extrabold text-lg px-2.5 py-0.5">04</span>
           <video class="process-video w-full h-full object-cover" muted loop playsinline preload="none" data-src="images/stage 4.MP4" aria-label="Leaf blowing stage"></video>
@@ -404,11 +410,11 @@
 </section>
 
 <!-- ============================================================
-     04 BEFORE & AFTER (CURATED TOP 3 + VIEW ALL 10 TOGGLE)
+     BEFORE & AFTER (CURATED TOP 3 + VIEW ALL 10 TOGGLE)
 ============================================================= -->
 <section id="before-after" class="py-14 md:py-24 bg-white border-t border-stone-200">
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-12 reveal-on-scroll">
       <div>
         <div class="flex items-center gap-2.5 mb-2">
           <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
@@ -425,7 +431,7 @@
 
     <!-- Top 3 Transformations -->
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <div class="border border-stone-200 rounded-xl overflow-hidden grid grid-cols-2 bg-stone-100">
+      <div class="border border-stone-200 rounded-xl overflow-hidden grid grid-cols-2 bg-stone-100 reveal-on-scroll">
         <div class="relative aspect-square overflow-hidden">
           <img src="images/3.jpeg" width="1800" height="1350" loading="eager" decoding="async" alt="Before pressure washing — driveway" class="w-full h-full object-cover object-center">
           <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5 rounded-xs">Before</span>
@@ -436,7 +442,7 @@
         </div>
       </div>
 
-      <div class="border border-stone-200 rounded-xl overflow-hidden grid grid-cols-2 bg-stone-100">
+      <div class="border border-stone-200 rounded-xl overflow-hidden grid grid-cols-2 bg-stone-100 reveal-on-scroll">
         <div class="relative aspect-square overflow-hidden">
           <img src="images/1.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 1" class="w-full h-full object-cover object-center">
           <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5 rounded-xs">Before</span>
@@ -447,7 +453,7 @@
         </div>
       </div>
 
-      <div class="border border-stone-200 rounded-xl overflow-hidden grid grid-cols-2 bg-stone-100">
+      <div class="border border-stone-200 rounded-xl overflow-hidden grid grid-cols-2 bg-stone-100 reveal-on-scroll">
         <div class="relative aspect-square overflow-hidden">
           <img src="images/5.jpeg" width="1200" height="1600" loading="lazy" decoding="async" alt="Before pressure washing — project 3" class="w-full h-full object-cover object-center">
           <span class="absolute bottom-2 left-2 text-[10px] font-bold uppercase bg-stone-950/80 text-white px-2 py-0.5 rounded-xs">Before</span>
@@ -459,7 +465,7 @@
       </div>
     </div>
 
-    <!-- Remaining 7 Transformations (loaded on click) -->
+    <!-- Remaining 7 Transformations (loaded on demand) -->
     <div id="morePairsGrid" class="hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
       <div class="border border-stone-200 rounded-xl overflow-hidden grid grid-cols-2 bg-stone-100">
         <div class="relative aspect-square overflow-hidden">
@@ -542,11 +548,11 @@
 </section>
 
 <!-- ============================================================
-     05 ABOUT MAX
+     ABOUT MAX
 ============================================================= -->
 <section id="about" class="py-14 md:py-24 bg-stone-50 border-t border-stone-200">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-    <div class="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-3.5">
+    <div class="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-3.5 reveal-on-scroll parallax-frame" data-parallax="10">
       <div class="grid grid-cols-2 gap-3.5">
         <div class="aspect-[4/3] border border-stone-200 overflow-hidden rounded-xl bg-white">
           <img src="images/me at board.JPG" width="1600" height="1066" loading="lazy" decoding="async" alt="Max Loebnau at board" class="w-full h-full object-cover">
@@ -560,7 +566,7 @@
       </div>
     </div>
 
-    <div class="order-1 lg:order-2 lg:col-span-6">
+    <div class="order-1 lg:order-2 lg:col-span-6 reveal-on-scroll">
       <div class="flex items-center gap-2.5 mb-3">
         <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
         <span class="text-xs font-bold uppercase tracking-wider text-accent2">Local Owner &amp; Operator</span>
@@ -604,10 +610,10 @@
 </section>
 
 <!-- ============================================================
-     06 GOOGLE REVIEWS
+     GOOGLE REVIEWS
 ============================================================= -->
 <section id="reviews" class="py-14 md:py-24 bg-white border-t border-stone-200">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal-on-scroll">
     <div class="text-center mb-8 md:mb-10">
       <div class="inline-flex items-center justify-center gap-2 mb-2">
         <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-7 h-7 object-contain">
@@ -646,10 +652,10 @@
 </section>
 
 <!-- ============================================================
-     07 FAQ
+     FAQ
 ============================================================= -->
 <section id="faq" class="py-14 md:py-24 bg-stone-50 border-t border-stone-200">
-  <div class="max-w-3xl mx-auto px-4 sm:px-6">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 reveal-on-scroll">
     <div class="flex items-center gap-2.5 mb-3">
       <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-5 h-5 object-contain">
       <span class="text-xs font-bold uppercase tracking-wider text-accent2">Good To Know</span>
@@ -727,10 +733,10 @@
 </section>
 
 <!-- ============================================================
-     08 WHATSAPP BOOKING FLOW
+     WHATSAPP BOOKING FLOW
 ============================================================= -->
 <section id="booking" class="py-14 md:py-24 bg-white border-t border-stone-200">
-  <div class="max-w-2xl mx-auto px-4 sm:px-6">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 reveal-on-scroll">
     <div class="text-center mb-8">
       <div class="inline-flex items-center justify-center mb-2.5 p-2 rounded-full bg-accent2/10">
         <img src="images/logo pressure perfect.PNG" width="800" height="800" loading="lazy" decoding="async" alt="" class="w-8 h-8 object-contain">
@@ -854,35 +860,45 @@
     });
     mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
 
-    // Active chapter indicator while scrolling
-    const chapterLinks = document.querySelectorAll('.chapter-link[data-chapter]');
-    const chapterTargets = Array.from(chapterLinks)
-      .map(link => document.getElementById(link.dataset.chapter))
-      .filter(Boolean);
-
-    if ('IntersectionObserver' in window && chapterTargets.length) {
-      const setCurrentChapter = (id) => {
-        chapterLinks.forEach(link => {
-          const active = link.dataset.chapter === id;
-          if (active) {
-            link.setAttribute('aria-current', 'true');
-            link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-          } else {
-            link.removeAttribute('aria-current');
+    // One-shot scroll reveal
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealEls = document.querySelectorAll('.reveal-on-scroll');
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
           }
         });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      revealEls.forEach(el => revealObserver.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add('is-visible'));
+    }
+
+    // Subtle scroll-linked parallax on visual frames
+    const parallaxFrames = document.querySelectorAll('.parallax-frame[data-parallax]');
+    if (!prefersReducedMotion && parallaxFrames.length) {
+      let ticking = false;
+      const updateParallax = () => {
+        const vh = window.innerHeight || 1;
+        parallaxFrames.forEach(frame => {
+          const speed = Number(frame.dataset.parallax) || 12;
+          const rect = frame.getBoundingClientRect();
+          const progress = (vh / 2 - (rect.top + rect.height / 2)) / vh;
+          const clamped = Math.max(-1, Math.min(1, progress));
+          frame.style.transform = `translate3d(0, ${(clamped * speed).toFixed(1)}px, 0)`;
+        });
+        ticking = false;
       };
-
-      const chapterObserver = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter(e => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length) {
-          setCurrentChapter(visible[0].target.id);
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateParallax);
         }
-      }, { rootMargin: '-22% 0px -60% 0px', threshold: 0 });
-
-      chapterTargets.forEach(sec => chapterObserver.observe(sec));
+      }, { passive: true });
+      updateParallax();
     }
 
     // Before / After slider
